@@ -47,10 +47,10 @@ export function buildPdf(pages, { title = '' } = {}) {
   object(1, '<< /Type /Catalog /Pages 2 0 R >>');
   const kids = pages.map((_, i) => `${pageId(i)} 0 R`).join(' ');
   object(2, `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
-  // Title as UTF-16BE hex so Turkish characters survive.
-  const hexTitle = Array.from(title)
-    .map((ch) => ch.charCodeAt(0).toString(16).padStart(4, '0'))
-    .join('');
+  // Title as UTF-16BE hex so Turkish characters survive. Walk UTF-16 code units, not
+  // characters: an emoji is two units (a surrogate pair) and both must be written.
+  let hexTitle = '';
+  for (let i = 0; i < title.length; i++) hexTitle += title.charCodeAt(i).toString(16).padStart(4, '0');
   object(3, `<< /Producer (Asli Gibidir) /Title <FEFF${hexTitle}> >>`);
 
   pages.forEach((p, i) => {
