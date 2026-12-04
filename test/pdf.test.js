@@ -44,6 +44,12 @@ test('buildPdf writes one page per image with a valid xref table', () => {
   assert.deepEqual(bytes.slice(at, at + 300), pages[0].jpeg);
 });
 
+test('buildPdf writes the title as UTF-16BE, emoji included', () => {
+  const s = latin1(buildPdf([{ jpeg: fakeJpeg(10), width: 10, height: 10 }], { title: 'Ş 📄' }));
+  // Ş = 015E, space = 0020, 📄 = D83D DCC4 (surrogate pair).
+  assert.match(s, /\/Title <FEFF015E0020D83DDCC4>/i);
+});
+
 test('buildPdf rejects an empty document', () => {
   assert.throws(() => buildPdf([]));
 });
